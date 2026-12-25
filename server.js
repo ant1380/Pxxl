@@ -10,7 +10,7 @@ const server = http.createServer((req, res) => {
   s.on("error", (e) => res.end("outbound FAIL: " + e.message));
 });
 server.on("upgrade", (req) => console.log("ws in:", req.url));
-
+const wss = new WebSocketServer({ server });
 wss.on("connection", (ws, req) => {
   const [, first, ...rest] = req.url.split("/");
   const target = decodeURIComponent(first || "");
