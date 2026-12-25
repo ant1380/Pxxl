@@ -1,8 +1,15 @@
 const http = require("http");
 const { WebSocket, WebSocketServer } = require("ws");
 
-const server = http.createServer((req, res) => res.end("ok"));
-const wss = new WebSocketServer({ server });
+const server = http.createServer((req, res) => {
+  if (!req.url.startsWith("/check/")) return res.end("ok");
+  const [host, port] = req.url.slice(7).split(":");
+  const s = require("tls").connect({ host, port: +port, servername: host });
+  s.setTimeout(8000, () => s.destroy(new Error("timeout")));
+  s.on("secureConnect", () => { res.end("outbound OK"); s.destroy(); });
+  s.on("error", (e) => res.end("outbound FAIL: " + e.message));
+});
+server.on("upgrade", (req) => console.log("ws in:", req.url));
 
 wss.on("connection", (ws, req) => {
   const [, first, ...rest] = req.url.split("/");
