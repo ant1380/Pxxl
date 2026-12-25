@@ -1,0 +1,14 @@
+on: [push]
+permissions:
+  packages: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          IMG=ghcr.io/${GITHUB_REPOSITORY,,}:latest
+          docker build -t $IMG .
+          docker push $IMG
