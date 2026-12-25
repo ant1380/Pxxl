@@ -17,6 +17,7 @@ wss.on("connection", (ws, req) => {
     up.readyState === 1 ? up.send(d, { binary: b }) : queue.push([d, b]));
   up.on("open", () => queue.splice(0).forEach(([d, b]) => up.send(d, { binary: b })));
   up.on("message", (d, b) => ws.send(d, { binary: b }));
+  up.on("error", (e) => console.log("upstream:", target, e.message));
 
   const timer = setInterval(() => {
     if (ws.readyState === 1) ws.ping();
