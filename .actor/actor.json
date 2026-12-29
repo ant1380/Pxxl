@@ -1,0 +1,2 @@
+{ "actorSpecification": 1, "name": "ws-relay", "version": "0.1",
+  "usesStandbyMode": true, "dockerfile": "../Dockerfile" }
